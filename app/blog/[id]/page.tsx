@@ -4,11 +4,10 @@ import MDXComponents from "@/components/MDXComponents";
 import rehypePrettyCode from "rehype-pretty-code";
 import remarkGfm from "remark-gfm";
 import Image from "next/image";
-import type { Metadata, ResolvingMetadata } from 'next'
+import type { Metadata } from 'next'
 
 type Props = {
-    params: { id: string }
-    searchParams: { [key: string]: string | string[] | undefined }
+    params: Promise<{ id: string }>
 }
 
 const rehypeOptions = {
@@ -31,7 +30,7 @@ export async function generateStaticParams() {
 export async function generateMetadata(
     { params }: Props
 ): Promise<Metadata> {
-    const { id } = params;
+    const { id } = await params;
     const { meta } = getFileBySlug(id);
 
     return {
@@ -47,7 +46,7 @@ export async function generateMetadata(
 
 
 export default async function Post({ params }: Props) {
-    const { id } = params;
+    const { id } = await params;
     const { content, meta } = await getFileBySlug(id);
     const { heroImage, title } = meta;
 
@@ -70,7 +69,13 @@ export default async function Post({ params }: Props) {
                     )
                 }
             </div>
-            <MDXRemote source={content} options={{ mdxOptions }} components={MDXComponents}></MDXRemote>
+            {/* blockJS: false so the posts' inline style={{...}} attributes still render;
+                blockDangerousJS stays on (default). Only safe because the MDX lives in this repo. */}
+            <MDXRemote
+                source={content}
+                options={{ mdxOptions, blockJS: false, blockDangerousJS: true }}
+                components={MDXComponents}
+            />
         </div>
     )
 }

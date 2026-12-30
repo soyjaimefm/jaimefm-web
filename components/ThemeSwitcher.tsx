@@ -1,17 +1,18 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import Moon from '@/components/icons/Moon';
 import Sun from '@/components/icons/Sun';
 
 export default function ThemeSwitcher() {
-  const [mounted, setMounted] = useState(false);
+  // false on the server and during hydration, true on the client: avoids a theme mismatch
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
   const { theme, setTheme } = useTheme();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) {
     return null;
